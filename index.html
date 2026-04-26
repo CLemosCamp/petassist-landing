@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PetAssist — Tu WhatsApp coordinando citas solo</title>
+  <meta name="description" content="PetAssist automatiza citas y comunicación con tutores vía WhatsApp. Piloto gratuito 2 semanas para clínicas veterinarias en México.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:             #FAFAF7;
+      --bg-section:     #F3F6F2;
+      --bg-card:        #FFFFFF;
+      --text:           #1C2B22;
+      --muted:          #627068;
+      --dim:            #96A59C;
+      --accent:         #1A7A4A;
+      --accent-dark:    #155F3A;
+      --accent-light:   #E8F4ED;
+      --accent-border:  #B8D9C6;
+      --border:         #E5EDE8;
+      --zentik:         #00d4aa;
+      --wa:             #25D366;
+      --max-w:          1200px;
+      --ease:           cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(250, 250, 247, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+    }
+    .nav-inner {
+      max-width: var(--max-w); margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 68px;
+    }
+    .nav-brand {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .nav-wordmark {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 22px; font-weight: 400;
+      color: var(--text); letter-spacing: -0.3px;
+      text-decoration: none;
+    }
+    .zentik-badge {
+      display: inline-flex; align-items: center;
+      background: rgba(0, 212, 170, 0.07);
+      border: 1px solid rgba(0, 212, 170, 0.22);
+      border-radius: 100px;
+      padding: 2px 9px;
+      font-size: 10px; font-weight: 600;
+      letter-spacing: 1.4px;
+      color: var(--zentik);
+      text-transform: uppercase;
+      white-space: nowrap;
+      font-family: 'Inter', sans-serif;
+    }
+    .zentik-badge em { font-style: normal; text-transform: lowercase; }
+    .btn-cta {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--accent); color: #FAFAF7;
+      padding: 10px 22px; border-radius: 10px;
+      font-size: 14px; font-weight: 600;
+      text-decoration: none; white-space: nowrap;
+      transition: background 0.2s var(--ease), transform 0.15s var(--ease),
+                  box-shadow 0.2s var(--ease);
+      box-shadow: 0 2px 12px rgba(26, 122, 74, 0.2);
+    }
+    .btn-cta:hover {
+      background: var(--accent-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px rgba(26, 122, 74, 0.3);
+    }
+    .btn-cta .wa-icon { color: var(--wa); flex-shrink: 0; }
+    .btn-label-sm { display: inline; }
+
+    /* ── HERO ── */
+    .hero {
+      max-width: var(--max-w); margin: 0 auto;
+      padding: 100px 32px 120px;
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 80px; align-items: center;
+    }
+    .eyebrow {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 12px; font-weight: 500;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 20px;
+    }
+    .eyebrow::before {
+      content: ''; display: inline-block;
+      width: 22px; height: 1.5px; background: var(--accent); flex-shrink: 0;
+    }
+    h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(42px, 5.2vw, 70px);
+      font-weight: 400; line-height: 1.08;
+      letter-spacing: -1.5px; color: var(--text);
+      margin-bottom: 24px;
+    }
+    h1 em {
+      font-style: italic; color: var(--accent);
+    }
+    .hero-sub {
+      font-size: 16px; color: var(--muted);
+      line-height: 1.8; margin-bottom: 36px;
+      max-width: 460px;
+    }
+    .btn-cta-lg {
+      padding: 15px 32px; font-size: 15px; border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(26, 122, 74, 0.28);
+    }
+    .hero-note {
+      margin-top: 14px; font-size: 12.5px; color: var(--dim);
+      letter-spacing: 0.2px;
+    }
+    .hero-note strong { color: var(--muted); font-weight: 500; }
+
+    /* ── WA MOCKUP ── */
+    .wa-mockup {
+      background: #ECE5DD;
+      border-radius: 20px; overflow: hidden;
+      box-shadow:
+        0 2px 0 1px rgba(255,255,255,0.8),
+        0 20px 60px rgba(28, 43, 34, 0.14),
+        0 4px 16px rgba(28, 43, 34, 0.08);
+    }
+    .wa-bar {
+      background: #075E54;
+      padding: 13px 16px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .wa-av {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: rgba(255,255,255,0.14);
+      display: grid; place-items: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    .wa-name   { color: #fff; font-weight: 600; font-size: 13px; }
+    .wa-status { color: rgba(255,255,255,.6); font-size: 11.5px; }
+    .wa-body   { padding: 14px; display: flex; flex-direction: column; gap: 5px; }
+    .bubble {
+      max-width: 86%;
+      padding: 8px 11px; border-radius: 8px;
+      font-size: 13.5px; line-height: 1.45;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .b-in  { background: #fff; border-radius: 0 8px 8px 8px; align-self: flex-start; color: #111; }
+    .b-out { background: #D9FDD3; border-radius: 8px 0 8px 8px; align-self: flex-end; color: #111; text-align: right; }
+    .btime { font-size: 10.5px; color: #999; margin-top: 2px; }
+    .btime-r { text-align: right; }
+    .sender { font-size: 10.5px; font-weight: 700; color: #075E54; margin-bottom: 3px; }
+    .wa-note-wrap { margin: 6px 0 4px; display: flex; justify-content: center; }
+    .wa-note-chip {
+      background: rgba(0,0,0,.08); border-radius: 100px;
+      padding: 4px 12px; font-size: 11px; color: #555;
+      font-family: system-ui, sans-serif; text-align: center;
+    }
+
+    /* ── SECTION COMMON ── */
+    .section-wrap { max-width: var(--max-w); margin: 0 auto; }
+    h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(30px, 3.8vw, 50px);
+      font-weight: 400; letter-spacing: -1px;
+      line-height: 1.15; margin-bottom: 52px; color: var(--text);
+    }
+    h2 em { font-style: italic; color: var(--accent); }
+
+    /* ── PAIN ── */
+    .pain { background: var(--bg-section); padding: 110px 32px; }
+    .pain-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+    }
+    .pain-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 30px;
+      transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
+    }
+    .pain-card:hover {
+      border-color: var(--accent-border);
+      box-shadow: 0 4px 24px rgba(26, 122, 74, 0.08);
+    }
+    .pain-num {
+      display: block; font-size: 11px; font-weight: 500;
+      letter-spacing: 2px; color: var(--accent); margin-bottom: 18px;
+    }
+    .pain-card h3 {
+      font-size: 15px; font-weight: 600;
+      color: var(--text); margin-bottom: 10px; line-height: 1.4;
+    }
+    .pain-card p {
+      font-size: 13.5px; color: var(--muted); line-height: 1.75;
+    }
+
+    /* ── HOW ── */
+    .how { background: var(--bg); padding: 110px 32px; }
+    .steps {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px;
+      position: relative;
+    }
+    .steps::before {
+      content: ''; position: absolute;
+      top: 19px; left: calc(16.66% + 12px); right: calc(16.66% + 12px);
+      height: 1px; background: var(--border);
+    }
+    .step { position: relative; z-index: 1; }
+    .step-num {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 11px; font-weight: 600; letter-spacing: 1.5px;
+      color: var(--accent); margin-bottom: 18px;
+    }
+    .step-num::after {
+      content: ''; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--accent); flex-shrink: 0;
+    }
+    .step h3 {
+      font-size: 15px; font-weight: 600;
+      color: var(--text); margin-bottom: 10px; line-height: 1.45;
+    }
+    .step p { font-size: 13.5px; color: var(--muted); line-height: 1.75; }
+
+    /* ── PILOT ── */
+    .pilot { background: var(--bg-section); padding: 110px 32px; }
+    .features-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px;
+      margin-bottom: 24px;
+    }
+    .feat {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 28px;
+      transition: border-color 0.3s var(--ease);
+    }
+    .feat:hover { border-color: var(--accent-border); }
+    .feat-tag {
+      display: block; font-size: 11px; font-weight: 500;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 12px;
+    }
+    .feat h3 {
+      font-size: 15px; font-weight: 600;
+      color: var(--text); margin-bottom: 8px;
+    }
+    .feat p { font-size: 13.5px; color: var(--muted); line-height: 1.75; }
+    .promise {
+      background: var(--accent-light);
+      border: 1px solid var(--accent-border);
+      border-radius: 14px; padding: 22px 26px;
+      display: flex; align-items: flex-start; gap: 14px;
+    }
+    .promise-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent); flex-shrink: 0; margin-top: 7px;
+    }
+    .promise p { font-size: 14.5px; color: var(--accent-dark); line-height: 1.7; }
+    .promise p strong { font-weight: 600; }
+
+    /* ── FINAL CTA ── */
+    .fcta {
+      background: var(--bg); padding: 130px 32px;
+      text-align: center; position: relative; overflow: hidden;
+    }
+    .fcta::before {
+      content: '';
+      position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 800px; height: 300px;
+      background: radial-gradient(ellipse at center bottom, rgba(26, 122, 74, 0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .fcta-inner { position: relative; z-index: 1; }
+    .fcta h2 { margin-bottom: 18px; }
+    .fcta-sub {
+      font-size: 15px; color: var(--muted);
+      max-width: 420px; margin: 0 auto 44px; line-height: 1.8;
+    }
+    .guarantee {
+      margin-top: 16px; font-size: 12px; color: var(--dim);
+      letter-spacing: 0.3px;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--text);
+      padding: 40px 32px;
+    }
+    .footer-inner {
+      max-width: var(--max-w); margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .footer-left { display: flex; align-items: center; gap: 14px; }
+    .footer-product {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 18px; font-weight: 400;
+      color: rgba(250, 250, 247, 0.85);
+    }
+    .footer-sep { width: 1px; height: 18px; background: rgba(255,255,255,0.12); }
+    .footer-zentik {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 11px; color: rgba(255,255,255,0.35);
+    }
+    .footer-zentik-name {
+      font-size: 12px; font-weight: 600; letter-spacing: 1.5px;
+      color: var(--zentik); text-transform: uppercase;
+    }
+    .footer-zentik-name em { font-style: normal; text-transform: lowercase; }
+    .footer-copy { font-size: 11.5px; color: rgba(255,255,255,0.22); }
+
+    /* ── FADE IN ── */
+    .fi {
+      opacity: 0; transform: translateY(20px);
+      transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
+    }
+    .fi.vis { opacity: 1; transform: translateY(0); }
+    .fi:nth-child(2) { transition-delay: 0.08s; }
+    .fi:nth-child(3) { transition-delay: 0.16s; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 960px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 64px 24px 80px; gap: 48px;
+      }
+      .wa-mockup { max-width: 380px; }
+    }
+    @media (max-width: 680px) {
+      nav { padding: 0 20px; }
+      .pain  { padding: 80px 20px; }
+      .how   { padding: 80px 20px; }
+      .pilot { padding: 80px 20px; }
+      .fcta  { padding: 90px 20px; }
+      footer { padding: 28px 20px; }
+      .pain-grid { grid-template-columns: 1fr; }
+      .features-grid { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr; gap: 28px; }
+      .steps::before { display: none; }
+      .footer-inner { flex-direction: column; gap: 12px; text-align: center; }
+      .footer-left  { flex-direction: column; gap: 8px; }
+      .btn-label-sm { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ NAV ══ -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-brand">
+      <span class="nav-wordmark">PetAssist</span>
+      <span class="zentik-badge">by ZENT<em>i</em>K</span>
+    </div>
+    <a href="https://wa.me/527228514895?text=Hola%20Cris%2C%20me%20interesa%20el%20piloto%20gratuito%20de%20PetAssist." target="_blank" class="btn-cta">
+      <svg class="wa-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      <span class="btn-label-sm">Piloto gratuito</span>
+    </a>
+  </div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section>
+  <div class="hero">
+
+    <!-- Copy -->
+    <div>
+      <div class="eyebrow">Clínicas veterinarias · México · 2026</div>
+      <h1>
+        Tu WhatsApp,<br>
+        coordinando citas<br>
+        <em>sin interrupciones.</em>
+      </h1>
+      <p class="hero-sub">
+        Cada vez que respondes un mensaje durante una consulta, tu paciente lo nota.
+        PetAssist gestiona citas, responde preguntas y manda recordatorios automáticamente
+        — para que vuelvas a ser veterinario.
+      </p>
+      <a href="https://wa.me/527228514895?text=Hola%20Cris%2C%20me%20interesa%20el%20piloto%20gratuito%20de%20PetAssist." target="_blank"
+         class="btn-cta btn-cta-lg">
+        <svg class="wa-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Quiero el piloto gratuito
+      </a>
+      <p class="hero-note">Piloto 2 semanas · Sin contrato · <strong>Cris responde personalmente</strong></p>
+    </div>
+
+    <!-- WA Mockup -->
+    <div class="wa-mockup">
+      <div class="wa-bar">
+        <div class="wa-av">🐾</div>
+        <div>
+          <div class="wa-name">PetAssist</div>
+          <div class="wa-status">en línea</div>
+        </div>
+      </div>
+      <div class="wa-body">
+        <div>
+          <div class="sender">Laura (tutora)</div>
+          <div class="bubble b-in">
+            Hola, ¿tienen cita mañana para mi perro? Es consulta general.
+            <div class="btime">10:23</div>
+          </div>
+        </div>
+        <div>
+          <div class="bubble b-out">
+            Hola Laura. Claro, mañana tenemos disponible 10am, 12pm y 4pm. ¿Cuál te acomoda?
+            <div class="btime btime-r">10:23 ✓✓</div>
+          </div>
+        </div>
+        <div>
+          <div class="bubble b-in">
+            Las 10, por favor
+            <div class="btime">10:24</div>
+          </div>
+        </div>
+        <div>
+          <div class="bubble b-out">
+            Cita confirmada para mañana a las 10am. Te mando un recordatorio a las 8am.
+            <div class="btime btime-r">10:24 ✓✓</div>
+          </div>
+        </div>
+        <div class="wa-note-wrap">
+          <span class="wa-note-chip">Respondido automáticamente · Dr. estaba en consulta</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══ PAIN ══ -->
+<section class="pain">
+  <div class="section-wrap">
+    <div class="eyebrow">El problema</div>
+    <h2>
+      No puedes estar<br>
+      en consulta<br>
+      <em>y al teléfono.</em>
+    </h2>
+    <div class="pain-grid">
+      <div class="pain-card fi">
+        <span class="pain-num">01</span>
+        <h3>El WhatsApp interrumpe cada consulta</h3>
+        <p>Tu paciente está frente a ti. El teléfono no para. Alguien termina con atención dividida — casi siempre el animal.</p>
+      </div>
+      <div class="pain-card fi">
+        <span class="pain-num">02</span>
+        <h3>Los tutores esperan horas para agendar</h3>
+        <p>Una pregunta de cita puede tardar 4 horas en contestarse. El tutor se desespera o busca otra clínica.</p>
+      </div>
+      <div class="pain-card fi">
+        <span class="pain-num">03</span>
+        <h3>Los no-shows se acumulan sin recordatorios</h3>
+        <p>Sin confirmación automática, los tutores olvidan. Son huecos en la agenda que no tenías por qué tener.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ HOW ══ -->
+<section class="how">
+  <div class="section-wrap">
+    <div class="eyebrow">Cómo funciona</div>
+    <h2>
+      Tres pasos.<br>
+      <em>Minutos de configuración.</em>
+    </h2>
+    <div class="steps">
+      <div class="step fi">
+        <div class="step-num">01</div>
+        <h3>Conectas tu WhatsApp</h3>
+        <p>El número que ya tiene tu clínica. Sin cambiar teléfonos, sin avisar a tus clientes, sin depender de nadie más.</p>
+      </div>
+      <div class="step fi">
+        <div class="step-num">02</div>
+        <h3>PetAssist responde por ti</h3>
+        <p>Citas, preguntas frecuentes, recordatorios automáticos. Si algo requiere tu criterio, recibes una alerta con contexto completo.</p>
+      </div>
+      <div class="step fi">
+        <div class="step-num">03</div>
+        <h3>Tú te enfocas en lo que importa</h3>
+        <p>Consultas sin interrupciones. Todas las conversaciones en un dashboard — visible cuando quieras, en control en todo momento.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PILOT ══ -->
+<section class="pilot">
+  <div class="section-wrap">
+    <div class="eyebrow">El piloto incluye</div>
+    <h2>
+      Todo lo necesario.<br>
+      <em>Nada que no uses.</em>
+    </h2>
+    <div class="features-grid">
+      <div class="feat fi">
+        <span class="feat-tag">Respuestas · 24/7</span>
+        <h3>Respuestas automáticas a tutores</h3>
+        <p>Horarios, ubicación, precios de consulta, disponibilidad — respondidos sin intervención. El 80% de los mensajes resueltos solos.</p>
+      </div>
+      <div class="feat fi">
+        <span class="feat-tag">Agenda</span>
+        <h3>Agendamiento sin intervención</h3>
+        <p>El tutor solicita cita por WhatsApp y queda confirmado automáticamente. Sin llamadas, sin idas y venidas.</p>
+      </div>
+      <div class="feat fi">
+        <span class="feat-tag">Recordatorios</span>
+        <h3>Recordatorios 24h y 2h antes</h3>
+        <p>Confirmación automática antes de cada cita. Los no-shows bajan desde el primer día de uso.</p>
+      </div>
+      <div class="feat fi">
+        <span class="feat-tag">Visibilidad</span>
+        <h3>Dashboard de conversaciones</h3>
+        <p>Todas las conversaciones en un solo lugar. Si el bot no sabe, recibes la alerta — con el contexto, no el caos.</p>
+      </div>
+    </div>
+    <div class="promise fi">
+      <div class="promise-dot"></div>
+      <p><strong>Operativo en minutos. Sin capacitación. Sin contrato.</strong><br>
+      Si en 2 semanas no ves diferencia, lo desconectamos — y no perdiste nada.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FINAL CTA ══ -->
+<section class="fcta">
+  <div class="fcta-inner">
+    <div class="eyebrow" style="justify-content:center;">Piloto gratuito · 2 semanas · México</div>
+    <h2>
+      Recupera tus consultas.<br>
+      <em>Empieza esta semana.</em>
+    </h2>
+    <p class="fcta-sub">
+      Primeras clínicas piloto en CDMX. Cris configura todo contigo — sin formularios, sin procesos largos.
+    </p>
+    <a href="https://wa.me/527228514895?text=Hola%20Cris%2C%20me%20interesa%20el%20piloto%20gratuito%20de%20PetAssist." target="_blank"
+       class="btn-cta btn-cta-lg">
+      <svg class="wa-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Escribirle a Cris por WhatsApp
+    </a>
+    <p class="guarantee">Sin spam · Sin compromiso · Respuesta en menos de 24h</p>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-left">
+      <span class="footer-product">PetAssist</span>
+      <div class="footer-sep"></div>
+      <div class="footer-zentik">
+        <svg width="16" height="16" viewBox="0 0 100 100" fill="none">
+          <path d="M50 6 L91 29 L91 71 L50 94 L9 71 L9 29 Z" stroke="#00d4aa" stroke-width="4" fill="none" stroke-linejoin="round"/>
+          <path d="M49 50 C36 50 28 41 33 33 C37 26 47 29 49 39" stroke="#00d4aa" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M49 50 C36 50 28 59 33 67 C37 74 47 71 49 61" stroke="#00d4aa" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M51 50 C64 50 72 41 67 33 C63 26 53 29 51 39" stroke="#00d4aa" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M51 50 C64 50 72 59 67 67 C63 74 53 71 51 61" stroke="#00d4aa" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <line x1="50" y1="39" x2="50" y2="61" stroke="#00d4aa" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="33" cy="33" r="4" fill="#00d4aa"/>
+          <circle cx="67" cy="33" r="4" fill="#00d4aa"/>
+          <circle cx="33" cy="67" r="4" fill="#00d4aa"/>
+          <circle cx="67" cy="67" r="4" fill="#00d4aa"/>
+        </svg>
+        <span>Un producto de</span>
+        <span class="footer-zentik-name">ZENT<em>i</em>K</span>
+      </div>
+    </div>
+    <span class="footer-copy">© 2026 Zentik. Todos los derechos reservados.</span>
+  </div>
+</footer>
+
+<script>
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fi').forEach(el => obs.observe(el));
+</script>
+
+</body>
+</html>
